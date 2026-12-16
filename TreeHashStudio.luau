@@ -1,12 +1,15 @@
 --!strict
--- Checks a saved file against Studio: run this through execute_luau, run
--- TreeHashFile.luau on the saved .rbxm with Lune, and compare the two outputs.
+-- Checks saved files against Studio: run this through execute_luau with the same
+-- Targets as SendRbxm.luau, run TreeHashFile.luau on the saved files (same order)
+-- with Lune, and compare the counts and hashes line by line.
 --
 -- The hash covers names, classes, hierarchy and a few layout properties of GUI
 -- objects. It is a sanity check that the file holds the right tree, not a full
 -- property comparison. Keep TreeHash identical in both files.
 
-local Target: Instance = game.StarterGui.ScreenGui -- change me
+local Targets: { Instance } = {
+	game.StarterGui.ScreenGui, -- change me
+}
 
 local function Fmt(Value: any): string
 	local Type = typeof(Value)
@@ -55,5 +58,9 @@ local function TreeHash(Root: any): (number, number)
 	return #Lines, Hash
 end
 
-local Count, Hash = TreeHash(Target)
-return `{Count} instances, hash {Hash}`
+local Results = {}
+for _, Target in Targets do
+	local Count, Hash = TreeHash(Target)
+	table.insert(Results, `{Count} instances, hash {Hash}  {Target:GetFullName()}`)
+end
+return table.concat(Results, "\n")

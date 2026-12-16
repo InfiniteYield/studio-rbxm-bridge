@@ -1,7 +1,8 @@
 --!strict
--- Lune half of the save check: `lune run TreeHashFile.luau path/to/file.rbxm`.
--- Prints the same line TreeHashStudio.luau returns for the instance in Studio; if the
--- two match, the file holds the same tree. Keep TreeHash identical in both files.
+-- Lune half of the save check: `lune run TreeHashFile.luau a.rbxm [b.rbxm ...]`.
+-- Prints one line per file with the same count and hash TreeHashStudio.luau gives for
+-- the instance in Studio; if they match, the file holds the same tree. Keep TreeHash
+-- identical in both files.
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -54,10 +55,14 @@ local function TreeHash(Root: any): (number, number)
 	return #Lines, Hash
 end
 
-local Path = process.args[1]
-if not Path then
-	error("usage: lune run TreeHashFile.luau <file.rbxm>")
+if #process.args == 0 then
+	error("usage: lune run TreeHashFile.luau <file.rbxm> [<file.rbxm> ...]")
 end
-local Root = roblox.deserializeModel(fs.readFile(Path))[1]
-local Count, Hash = TreeHash(Root)
-print(`{Count} instances, hash {Hash}`)
+-- A combined file has several top-level instances; each gets its own line, in the
+-- same order as the Targets that made it.
+for _, Path in process.args do
+	for _, Root in roblox.deserializeModel(fs.readFile(Path)) do
+		local Count, Hash = TreeHash(Root)
+		print(`{Count} instances, hash {Hash}  {Path} > {Root.Name}`)
+	end
+end
