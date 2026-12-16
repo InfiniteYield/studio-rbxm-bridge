@@ -43,6 +43,8 @@ if ($Combine) {
 function Send-Reply($Context, [int]$Status, [string]$Text) {
 	$Context.Response.StatusCode = $Status
 	$Bytes = [Text.Encoding]::UTF8.GetBytes($Text)
+	$Context.Response.ContentType = "text/plain; charset=utf-8"
+	$Context.Response.ContentLength64 = $Bytes.Length
 	$Context.Response.OutputStream.Write($Bytes, 0, $Bytes.Length)
 	$Context.Response.Close()
 }

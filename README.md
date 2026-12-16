@@ -93,7 +93,22 @@ The file holds every target as a top-level instance, in `Targets` order. Rojo on
 | `timed out` | Serialization or the request stalled; run it again. |
 | `status 400: rejected: …` | The counts didn't match or a file wasn't an rbxm; nothing was written. |
 
+## As a Claude Code skill
+
+`skill/SKILL.md` makes this a personal skill, so Claude uses it in every project without per-repo setup. To install or update it:
+
+```powershell
+$K = "$HOME\.claude\skills\studio-rbxm-bridge"
+New-Item -ItemType Directory -Force "$K\scripts" | Out-Null
+Copy-Item skill\SKILL.md $K -Force
+Copy-Item ReceiveRbxm.ps1, SendRbxm.luau, TreeHashStudio.luau, TreeHashFile.luau "$K\scripts" -Force
+```
+
+The Studio permission (setup above) is still needed once per game.
+
 ## For a project's CLAUDE.md
+
+For a project whose collaborators don't have the skill, copy the scripts into it instead.
 
 Paste this into a project that should use the bridge, with the path filled in:
 
