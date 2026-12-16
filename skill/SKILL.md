@@ -24,6 +24,7 @@ The README in the studio-rbxm-bridge repo has the full details. Edit the scripts
 - Make sure you're in the right Studio instance (`list_roblox_studios`), and that it isn't in Play mode: the Edit datamodel is unavailable then. If it is, ask the user to stop the playtest and wait for them.
 - Check what you'd overwrite. Saving over a file in `src/` replaces it; if the file has uncommitted changes, say so before going ahead.
 - Rojo names an instance after its file, so each file name should match its instance's name.
+- **Watch out for a live Rojo connection.** If the target is an instance Rojo synced from a file and Rojo is connected, then saving over that file after *adding* instances to it in Studio leaves duplicates in Studio: Rojo adds the file's copies next to yours, because it doesn't know about instances made in Studio. Property changes are fine. To avoid it, make additions on a copy outside the synced services (such as a temporary folder in Workspace) and save that copy over the file. If it happens, the files are still right: ask the user to reconnect Rojo, which makes Studio match the files again. Don't delete one of the duplicates yourself, as you can't tell which one Rojo is tracking.
 
 ## Steps
 
